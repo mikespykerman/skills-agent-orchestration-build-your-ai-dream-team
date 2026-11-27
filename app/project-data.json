@@ -1,0 +1,28 @@
+{
+  "projects": [
+    {
+      "name": "Community Portal",
+      "owner": "Mona Patel",
+      "status": "In progress",
+      "recentActivity": "Contributor onboarding flow updated this week",
+      "priority": "High",
+      "summary": "Help improve the welcome experience by reviewing onboarding copy and testing the sign-up flow."
+    },
+    {
+      "name": "Data Explorer",
+      "owner": "Jordan Lee",
+      "status": "Planning",
+      "recentActivity": "The team shared an initial prototype and gathered feedback",
+      "priority": "Medium",
+      "summary": "Contributors can help refine chart labels, suggest useful example datasets, and test keyboard navigation."
+    },
+    {
+      "name": "Docs Refresh",
+      "owner": "Avery Chen",
+      "status": "Active",
+      "recentActivity": "Quick-start guide reorganized and ready for review",
+      "priority": "Low",
+      "summary": "Review the quick-start steps on a fresh setup and flag unclear instructions or missing examples."
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A quick overview of project ownership, status, activity, and ways to contribute.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="page-header">
+      <p class="eyebrow">Team overview</p>
+      <h1>Project Pulse</h1>
+      <p>A snapshot of what the team is building and where contributors can help.</p>
+    </header>
+
+    <main>
+      <section class="dashboard" aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <h2 id="projects-heading">Projects</h2>
+          <p>Find a project, see its latest update, and discover how to get involved.</p>
+        </div>
+        <p id="dashboard-message" role="status" aria-live="polite">Loading projects…</p>
+        <div id="project-list" class="project-list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script>
+      const projectList = document.querySelector("#project-list");
+      const dashboardMessage = document.querySelector("#dashboard-message");
+
+      function addDetail(card, label, value, className) {
+        const detail = document.createElement("p");
+        detail.className = className;
+
+        const heading = document.createElement("span");
+        heading.className = "detail-label";
+        heading.textContent = `${label}: `;
+        detail.append(heading, document.createTextNode(value));
+        card.append(detail);
+      }
+
+      function createProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = project.name;
+
+        const owner = document.createElement("p");
+        owner.className = "project-owner";
+        owner.textContent = `Owner: ${project.owner}`;
+
+        const badges = document.createElement("div");
+        badges.className = "project-badges";
+
+        const status = document.createElement("span");
+        status.className = "status-badge";
+        status.dataset.status = project.status.toLowerCase().replace(/\s+/g, "-");
+        status.textContent = project.status;
+
+        const priority = document.createElement("span");
+        priority.className = "priority-badge";
+        priority.dataset.priority = project.priority.toLowerCase();
+        priority.textContent = `Priority: ${project.priority}`;
+        badges.append(status, priority);
+
+        const summary = document.createElement("p");
+        summary.className = "project-summary";
+        summary.textContent = project.summary;
+
+        card.append(heading, owner, badges, summary);
+        addDetail(card, "Recent activity", project.recentActivity, "project-activity");
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`Project data request failed (${response.status}).`);
+          }
+
+          const data = await response.json();
+          if (!Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects array.");
+          }
+
+          const cards = data.projects.map((project) => {
+            const requiredFields = ["name", "owner", "status", "recentActivity", "priority", "summary"];
+            if (requiredFields.some((field) => typeof project[field] !== "string")) {
+              throw new Error("Each project must include its name, owner, status, recent activity, priority, and summary.");
+            }
+            return createProjectCard(project);
+          });
+
+          projectList.replaceChildren(...cards);
+          dashboardMessage.textContent = cards.length
+            ? `${cards.length} ${cards.length === 1 ? "project" : "projects"} loaded.`
+            : "No projects are available right now.";
+        } catch (error) {
+          dashboardMessage.textContent = `Unable to load projects. ${error.message}`;
+          dashboardMessage.setAttribute("role", "alert");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>
